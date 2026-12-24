@@ -1,0 +1,7 @@
+.pio/
+.vscode/
+.DS_Store
+__pycache__/
+*.zip
+# Never upload a reader backup: it can contain your Wi-Fi password
+*backup*.bin
