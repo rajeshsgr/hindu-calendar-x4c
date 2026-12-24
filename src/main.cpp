@@ -157,7 +157,7 @@ void setup() {
   bool quiet = why == ESP_SLEEP_WAKEUP_TIMER && haveCity && timeOk() && drawnDay == dayKey(nowLocal());
   freeink::applyXteinkDisplayController();
   static EInkDisplay disp(B.display.sclk, B.display.mosi, B.display.cs, B.display.dc, B.display.rst, B.display.busy); epd = &disp; static BatteryMonitor bm; batt = &bm;
-  epd->begin(); keys.begin(); Serial.printf("Hindu calendar 0.2, panel %s, wake %d\n", epd->getControllerName(), (int)why);
+  epd->begin(); keys.begin(); Serial.printf("Hindu calendar 0.3, panel %s, wake %d\n", epd->getControllerName(), (int)why);
   if (!epd->framebufferReady()) { Serial.println("No screen memory"); delay(5000); esp_restart(); }
   if (quiet) sleepNow();
   if (haveCity) weeklySync();

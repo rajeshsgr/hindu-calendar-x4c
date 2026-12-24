@@ -232,6 +232,13 @@ inline const char* karanaName(int k) {
 static const char* const TAMIL[] = {"Chithirai","Vaikasi","Aani","Aadi","Aavani","Purattasi","Aippasi","Karthigai","Margazhi","Thai","Maasi","Panguni"};
 static const char* const MALA[] = {"Medam","Edavam","Mithunam","Karkidakam","Chingam","Kanni","Thulam","Vrischikam","Dhanu","Makaram","Kumbham","Meenam"};
 static const char* const BANG[] = {"Boishakh","Joishtho","Asharh","Shrabon","Bhadro","Ashwin","Kartik","Ogrohayon","Poush","Magh","Falgun","Choitro"};
+// Ekadashi name from the amanta month and paksha (dashami counts too, for days that skip the ekadashi sunrise).
+inline const char* ekadashiName(const Day& x) {
+  static const char* const S[] = {"Kamada","Mohini","Nirjala","Devshayani","Shravana Putrada","Parsva","Papankusha","Prabodhini","Mokshada","Pausha Putrada","Jaya","Amalaki"};
+  static const char* const K[] = {"Varuthini","Apara","Yogini","Kamika","Aja","Indira","Rama","Utpanna","Saphala","Shattila","Vijaya","Papamochani"};
+  if (x.adhika) return x.tithi > 15 ? "Parama" : "Padmini";
+  return (x.tithi > 15 ? K : S)[x.masa - 1];
+}
 // Purnimanta name: the dark half takes the next month's name.
 inline int masaShown(const Day& x, bool purnimanta) { return (purnimanta && x.tithi > 15 && !x.adhika) ? x.masa % 12 + 1 : x.masa; }
 }  // namespace pj

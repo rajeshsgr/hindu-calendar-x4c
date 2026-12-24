@@ -1,4 +1,4 @@
-# Hindu calendar for the Xteink X4 Classic (v0.2)
+# Hindu calendar for the Xteink X4 Classic (v0.3)
 
 **Only for the X4 Classic (X4C).** Do not install it on an X3, X4 or X4 Pro.
 **Back up the original 16 MB firmware first.** Installing this replaces the e-reader software.

@@ -73,7 +73,11 @@ inline void pageToday(Canvas& c, const Cfg& g, const pj::Day& o, int bat) {
   int x = 240 - tw / 2; for (int i = 0; i < n; i++) { c.bits(w[i]->bits, w[i]->w, w[i]->h, x, 268 - w[i]->base, !strong); x += w[i]->w + 14; }
   std::string sub = o.fest ? o.fest : full ? pj::tithiName(o.tithi) : fmtS("%s Paksha %s", o.tithi > 15 ? "Krishna" : "Shukla", pj::tithiName(o.tithi));
   if (o.adhika && !o.fest) sub = "Adhika masa, " + std::string(pj::tithiName(o.tithi));
-  if (o.ekadashi && o.tithi % 15 != 11 && !o.fest) sub = "Ekadashi fast, from " + clk(o.tithiEnd, o, g);
+  if (o.ekadashi) {
+    sub = std::string(pj::ekadashiName(o)) + " Ekadashi";
+    std::string more = o.fest ? std::string(", ") + o.fest : o.tithi % 15 != 11 ? ", from " + clk(o.tithiEnd, o, g) : "";
+    if (Canvas::width(F22B, (sub + more).c_str()) <= 460) sub += more;
+  }
   c.text(F22B, 240, 312, sub, 1, !strong);
   int y = 372; auto row = [&](const char* a, const std::string& b, bool shade = false) {
     if (shade) c.frame(14, y - 33, 452, 49, 3);
@@ -89,7 +93,7 @@ inline void pageToday(Canvas& c, const Cfg& g, const pj::Day& o, int bat) {
 }
 inline void pageMonth(Canvas& c, const Cfg& g, int y, int m, int today /*0 = other month*/) {
   c.clear(); c.text(F38B, 22, 54, fmtS("%s %d", MN[m - 1], y));
-  std::string names, fl[8]; int last = -1, nf = 0; pj::Day o; int a = y, b = m, d = 1, wd; pj::addDays(a, b, d, 0, &wd);
+  std::string names, fl[16], lastEk; int last = -1, nf = 0, ekDay = 0; pj::Day o; int a = y, b = m, d = 1, wd; pj::addDays(a, b, d, 0, &wd);
   for (int i = 0; i < 7; i++) c.text(F20, 44 + i * 65, 126, std::string(WD[i], 3), 1);
   c.rect(14, 138, 452, 2);
   int col = wd, r = 0;
@@ -100,13 +104,24 @@ inline void pageMonth(Canvas& c, const Cfg& g, int y, int m, int today /*0 = oth
     if (pu) c.rect(x - 30, t, 60, 60); if (am) { c.frame(x - 30, t, 60, 60, 1); c.rect(x - 30, t, 60, 7); } if (ek) c.frame(x - 30, t, 60, 60, 3);
     c.text(F30B, x, t + 32, fmtS("%d", d), 1, !pu); c.text(F20, x, t + 53, fmtS("%d", (o.tithi - 1) % 15 + 1), 1, !pu);
     if (d == today) c.rect(x - 20, t + 61, 40, 4);
-    if (o.fest && nf < 8) fl[nf++] = fmtS("%d  %s", d, o.fest);
+    if (o.ekadashi && nf < 16) {
+      std::string e = std::string(pj::ekadashiName(o)) + " Ekadashi";
+      if (e == lastEk && ekDay == d - 1 && fl[nf - 1] == fmtS("%d  %s", d - 1, e.c_str())) fl[nf - 1] = fmtS("%d-%d  %s", d - 1, d, e.c_str());
+      else fl[nf++] = fmtS("%d  %s", d, e.c_str());
+      lastEk = e; ekDay = d;
+    }
+    if (o.fest && nf < 16) fl[nf++] = fmtS("%d  %s", d, o.fest);
     if (++col == 7) { col = 0; r++; } pj::addDays(a, b, d, 1);
   }
   c.text(F20, 22, 88, names);
   int yy = 146 + (r + (col > 0)) * 66 + 12; c.rect(14, yy, 452, 1); yy += 28;
   c.frame(22, yy - 17, 18, 18, 3); c.text(F20, 48, yy, "Ekadashi"); c.rect(172, yy - 17, 18, 18); c.text(F20, 198, yy, "Purnima"); c.frame(318, yy - 17, 18, 18, 1); c.rect(318, yy - 17, 18, 6); c.text(F20, 344, yy, "Amavasya");
-  yy += 36; for (int i = 0; i < nf && yy < 774; i++, yy += 31) c.text(F22B, 22, yy, fl[i], 0, true, 436);
+  yy += 36;
+  if (nf <= (773 - yy) / 31 + 1) for (int i = 0; i < nf; i++, yy += 31) c.text(F22B, 22, yy, fl[i], 0, true, 436);
+  else for (int i = 0, h = (nf + 1) / 2; i < nf; i++) {
+    for (const char* cut : {" Ekadashi", ","}) { size_t k = fl[i].find(cut); if (k != std::string::npos && Canvas::width(F20, fl[i].c_str()) > 222) fl[i].resize(k); }
+    c.text(F20, i < h ? 22 : 250, yy - 4 + i % h * 25, fl[i], 0, true, 222);
+  }  // busy months: two columns
   dots(c, 1);
 }
 inline void pageRegional(Canvas& c, const Cfg& g, const pj::Day& o) {
